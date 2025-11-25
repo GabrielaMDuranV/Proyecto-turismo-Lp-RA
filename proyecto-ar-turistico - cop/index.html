@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Realidad Aumentada - Tour La Paz</title>
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Panel de permisos -->
+    <div id="camera-permission" class="permission-panel">
+        <div class="permission-content">
+            <div class="camera-icon">📷</div>
+            <h3>Permiso de Cámara</h3>
+            <p>Necesitamos acceso a tu cámara para mostrar la realidad aumentada.</p>
+            <button id="start-camera" class="permission-btn">Activar Cámara</button>
+            <p class="permission-note">Apunta la cámara a las imágenes de los lugares</p>
+        </div>
+    </div>
+
+    <!-- Panel de carga -->
+    <div id="loading" class="loading-panel hidden">
+        <div class="loader"></div>
+        <p>Inicializando cámara...</p>
+    </div>
+
+    <!-- Escena AR -->
+    <a-scene 
+        vr-mode-ui="enabled: false"
+        embedded
+        arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
+        renderer="logarithmicDepthBuffer: true; precision: medium; colorManagement: true;"
+        gesture-detector
+        id="scene"
+        class="hidden">
+
+        <!-- Marcador para Plaza Murillo -->
+        <a-marker 
+            type="pattern" 
+            url="assets/marcadores/plaza-murillo.patt"
+            id="plaza-murillo-marker"
+            emitevents="true"
+            cursor="rayOrigin: mouse"
+            visible="false">
+            
+            <!-- Burbuja de información que aparecerá donde se haga clic -->
+            <a-entity id="plaza-murillo-bubble" class="info-bubble" visible="false">
+                <a-ring color="#3498db" radius-inner="0.15" radius-outer="0.2"></a-ring>
+                <a-text id="plaza-murillo-text" value="💡" align="center" position="0 0 0.01" scale="2 2 2"></a-text>
+            </a-entity>
+        </a-marker>
+
+        <!-- Marcador para Calle Linares -->
+        <a-marker 
+            type="pattern" 
+            url="assets/marcadores/calle-linares.patt"
+            id="calle-linares-marker"
+            emitevents="true"
+            cursor="rayOrigin: mouse"
+            visible="false">
+            
+            <a-entity id="calle-linares-bubble" class="info-bubble" visible="false">
+                <a-ring color="#e74c3c" radius-inner="0.15" radius-outer="0.2"></a-ring>
+                <a-text id="calle-linares-text" value="💡" align="center" position="0 0 0.01" scale="2 2 2"></a-text>
+            </a-entity>
+        </a-marker>
+
+        <!-- Marcador para Plaza San Miguel -->
+        <a-marker 
+            type="pattern" 
+            url="assets/marcadores/plaza-san-miguel.patt"
+            id="plaza-san-miguel-marker"
+            emitevents="true"
+            cursor="rayOrigin: mouse"
+            visible="false">
+            
+            <a-entity id="plaza-san-miguel-bubble" class="info-bubble" visible="false">
+                <a-ring color="#2ecc71" radius-inner="0.15" radius-outer="0.2"></a-ring>
+                <a-text id="plaza-san-miguel-text" value="💡" align="center" position="0 0 0.01" scale="2 2 2"></a-text>
+            </a-entity>
+        </a-marker>
+
+        <!-- Marcador para Basílica Nuestra Señora -->
+        <a-marker 
+            type="pattern" 
+            url="assets/marcadores/basilica-nuestra-senora.patt"
+            id="basilica-nuestra-senora-marker"
+            emitevents="true"
+            cursor="rayOrigin: mouse"
+            visible="false">
+            
+            <a-entity id="basilica-nuestra-senora-bubble" class="info-bubble" visible="false">
+                <a-ring color="#9b59b6" radius-inner="0.15" radius-outer="0.2"></a-ring>
+                <a-text id="basilica-nuestra-senora-text" value="💡" align="center" position="0 0 0.01" scale="2 2 2"></a-text>
+            </a-entity>
+        </a-marker>
+
+        <!-- Marcador para Palacio de Gobierno -->
+        <a-marker 
+            type="pattern" 
+            url="assets/marcadores/palacio-gobierno.patt"
+            id="palacio-gobierno-marker"
+            emitevents="true"
+            cursor="rayOrigin: mouse"
+            visible="false">
+            
+            <a-entity id="palacio-gobierno-bubble" class="info-bubble" visible="false">
+                <a-ring color="#f39c12" radius-inner="0.15" radius-outer="0.2"></a-ring>
+                <a-text id="palacio-gobierno-text" value="💡" align="center" position="0 0 0.01" scale="2 2 2"></a-text>
+            </a-entity>
+        </a-marker>
+
+        <!-- Marcador para Basílica de San Francisco -->
+        <a-marker 
+            type="pattern" 
+            url="assets/marcadores/basilica-san-francisco.patt"
+            id="basilica-san-francisco-marker"
+            emitevents="true"
+            cursor="rayOrigin: mouse"
+            visible="false">
+            
+            <a-entity id="basilica-san-francisco-bubble" class="info-bubble" visible="false">
+                <a-ring color="#1abc9c" radius-inner="0.15" radius-outer="0.2"></a-ring>
+                <a-text id="basilica-san-francisco-text" value="💡" align="center" position="0 0 0.01" scale="2 2 2"></a-text>
+            </a-entity>
+        </a-marker>
+
+        <!-- Cámara -->
+        <a-entity id="camera" camera></a-entity>
+    </a-scene>
+
+    <!-- Panel de información flotante -->
+    <div id="floating-info" class="floating-info-panel hidden">
+        <div class="floating-header">
+            <button id="close-floating-info" class="close-btn">×</button>
+        </div>
+        <div id="floating-content">
+            <h3 id="floating-title">Información</h3>
+            <div id="floating-text">
+                <p>Toca en cualquier parte de la imagen para descubrir información.</p>
+            </div>
+        </div>
+        <div class="floating-indicator">
+            <span class="indicator-dot active"></span>
+            <span class="indicator-dot"></span>
+            <span class="indicator-dot"></span>
+        </div>
+    </div>
+
+    <!-- Instrucciones -->
+    <div id="instructions" class="instructions hidden">
+        <h3>¡Listo! 🎉</h3>
+        <p>Apunta con la cámara hacia la imagen del lugar</p>
+        <p>Toca en cualquier parte para descubrir información</p>
+        <button id="hide-instructions" class="hide-btn">Entendido</button>
+    </div>
+
+    <!-- Botón menú -->
+    <div class="menu-button">
+        <a href="menu.html" class="back-to-menu">
+            <svg viewBox="0 0 24 24">
+                <path fill="currentColor" d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"/>
+            </svg>
+            Menú
+        </a>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Descubre La Paz - Tour AR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background: #1a1a1a;
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .background-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, #002c5a, #005f73, #0a9396);
+            opacity: 0.7;
+            z-index: -1;
+            transition: transform 0.2s ease-out;
+        }
+
+        .background-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .welcome-section {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .city-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .city-icon svg {
+            width: 40px;
+            height: 40px;
+            fill: white;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #fff, #e0e7ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .places-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .places-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .place-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: white;
+            display: block;
+        }
+
+        .place-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .place-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .place-card:hover::before {
+            opacity: 1;
+        }
+
+        .place-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .place-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .place-description {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .place-status {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-available {
+            background: rgba(52, 211, 153, 0.2);
+            color: #34D399;
+        }
+
+        .camera-icon {
+            width: 20px;
+            height: 20px;
+            opacity: 0.7;
+            margin-left: auto;
+        }
+
+        @media (max-width: 640px) {
+            .welcome-section {
+                padding: 1.5rem 1rem;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .places-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-effect"></div>
+    <div class="background-pattern"></div>
+
+    <div class="welcome-section">
+        <div class="city-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13c0,-3.87 -3.13,-7 -7,-7zM12,11.5c-1.38,0 -2.5,-1.12 -2.5,-2.5s1.12,-2.5 2.5,-2.5 2.5,1.12 2.5,2.5 -1.12,2.5 -2.5,2.5z"/>
+            </svg>
+        </div>
+        <h1>Descubre La Paz</h1>
+        <p class="subtitle">Explora los lugares más emblemáticos de la ciudad con realidad aumentada. Apunta tu cámara y descubre la historia detrás de cada rincón.</p>
+    </div>
+
+    <div class="places-container">
+        <div class="places-grid">
+            <!-- Plaza Murillo -->
+            <a href="index.html?place=plaza-murillo" class="place-card">
+                <div class="place-icon">🏛️</div>
+                <div class="place-name">Plaza Murillo</div>
+                <div class="place-description">Corazón histórico y político de Bolivia</div>
+                <div class="place-status">
+                    <span class="status-indicator status-available">
+                        <svg style="width:16px;height:16px;margin-right:4px" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L18,9.5L16.59,8.09L11,13.67L7.91,10.59L6.5,12L11,16.5Z"/>
+                        </svg>
+                        AR Disponible
+                    </span>
+                </div>
+            </a>
+
+            <!-- Calle Linares -->
+            <a href="index.html?place=calle-linares" class="place-card">
+                <div class="place-icon">🌂</div>
+                <div class="place-name">Calle Linares</div>
+                <div class="place-description">El cielo de los paraguas multicolores</div>
+                <div class="place-status">
+                    <span class="status-indicator status-available">
+                        <svg style="width:16px;height:16px;margin-right:4px" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L18,9.5L16.59,8.09L11,13.67L7.91,10.59L6.5,12L11,16.5Z"/>
+                        </svg>
+                        AR Disponible
+                    </span>
+                </div>
+            </a>
+
+            <!-- Plaza San Miguel -->
+            <a href="index.html?place=plaza-san-miguel" class="place-card">
+                <div class="place-icon">🏞️</div>
+                <div class="place-name">Plaza San Miguel</div>
+                <div class="place-description">Barrio tradicional con mucha historia</div>
+                <div class="place-status">
+                    <span class="status-indicator status-available">
+                        <svg style="width:16px;height:16px;margin-right:4px" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L18,9.5L16.59,8.09L11,13.67L7.91,10.59L6.5,12L11,16.5Z"/>
+                        </svg>
+                        AR Disponible
+                    </span>
+                </div>
+            </a>
+
+            <!-- Basílica Nuestra Señora de La Paz -->
+            <a href="index.html?place=basilica-nuestra-senora" class="place-card">
+                <div class="place-icon">⛪</div>
+                <div class="place-name">Basílica Nuestra Señora</div>
+                <div class="place-description">Patrona de la ciudad</div>
+                <div class="place-status">
+                    <span class="status-indicator status-available">
+                        <svg style="width:16px;height:16px;margin-right:4px" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L18,9.5L16.59,8.09L11,13.67L7.91,10.59L6.5,12L11,16.5Z"/>
+                        </svg>
+                        AR Disponible
+                    </span>
+                </div>
+            </a>
+
+            <!-- Palacio de Gobierno -->
+            <a href="index.html?place=palacio-gobierno" class="place-card">
+                <div class="place-icon">🏛️</div>
+                <div class="place-name">Palacio de Gobierno</div>
+                <div class="place-description">El "Palacio Quemado"</div>
+                <div class="place-status">
+                    <span class="status-indicator status-available">
+                        <svg style="width:16px;height:16px;margin-right:4px" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L18,9.5L16.59,8.09L11,13.67L7.91,10.59L6.5,12L11,16.5Z"/>
+                        </svg>
+                        AR Disponible
+                    </span>
+                </div>
+            </a>
+
+            <!-- Basílica de San Francisco -->
+            <a href="index.html?place=basilica-san-francisco" class="place-card">
+                <div class="place-icon">⛪</div>
+                <div class="place-name">Basílica San Francisco</div>
+                <div class="place-description">Joya del barroco mestizo</div>
+                <div class="place-status">
+                    <span class="status-indicator status-available">
+                        <svg style="width:16px;height:16px;margin-right:4px" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L18,9.5L16.59,8.09L11,13.67L7.91,10.59L6.5,12L11,16.5Z"/>
+                        </svg>
+                        AR Disponible
+                    </span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Efecto de parallax suave en el fondo
+        document.addEventListener('mousemove', (e) => {
+            const moveX = (e.clientX * 0.01);
+            const moveY = (e.clientY * 0.01);
+            document.querySelector('.background-effect').style.transform = `translate(${moveX}px, ${moveY}px)`;
+        });
+    </script>
+</body>
+</html>
